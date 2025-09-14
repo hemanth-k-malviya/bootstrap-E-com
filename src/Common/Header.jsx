@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import Button from 'react-bootstrap/Button';
 import Container from 'react-bootstrap/Container';
 import Form from 'react-bootstrap/Form';
@@ -6,6 +6,7 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import NavDropdown from 'react-bootstrap/NavDropdown';
 import logo from '../../public/logo.png'
+import delivery from '../../public/istockphoto-1200224470-612x612.jpg'
 import { ToastContainer } from 'react-toastify';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaCartShopping } from 'react-icons/fa6';
@@ -15,6 +16,8 @@ import { RiEBike2Fill } from 'react-icons/ri';
 import { IoInformationCircleOutline } from 'react-icons/io5';
 import { MdShoppingBag } from 'react-icons/md';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Context } from '../Components/ContextAPI';
+import { Links } from 'react-router';
 
 export default function Header() {
     const navigate = useNavigate();
@@ -23,6 +26,35 @@ export default function Header() {
     const item = () => {
         setshowModal(!showModal)
     }
+
+    const { cartItem, setCartItem } = useContext(Context);
+
+    const handleQuantityChange = (id, type) => {
+        const updatedCart = cartItem.map(item => {
+            if (item.id === id) {
+                let newQty = type === "add" ? item.quantity + 1 : item.quantity - 1;
+                if (newQty < 1) newQty = 1;
+                return { ...item, quantity: newQty };
+            }
+            return item;
+        });
+        setCartItem(updatedCart);
+        localStorage.setItem('cartItem', JSON.stringify(updatedCart));
+    };
+
+    const [totalAmount, setTotalAmount] = useState(0);
+
+    useEffect(() => {
+        let total = 0;
+        cartItem.forEach((item) => {
+            const price = Number(item.price) || 0; // fallback to 0 if price is invalid
+            const quantity = Number(item.quantity) || 1; // fallback to 1 if quantity is invalid
+            total += price * quantity;
+        });
+        setTotalAmount(total);
+    }, [cartItem]);
+
+
 
     return (
         <>
@@ -68,10 +100,18 @@ export default function Header() {
                             {/* Add to Cart Button */}
                             <Button
                                 variant="success"
-                                className="ms-3"
+                                className="ms-3 position-relative d-flex align-items-center"
                                 onClick={item}
                             >
-                                <FaCartShopping className='mx-2' />Add to Cart
+                                <FaCartShopping className="me-2" />view Cart
+                                <span
+                                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    {cartItem.length}
+
+                                    <span className="visually-hidden">unread messages</span>
+                                </span>
                             </Button>
                             <AnimatePresence>
                                 {showModal && (
@@ -102,25 +142,69 @@ export default function Header() {
                                         <div>
                                             <div className="w-100 rounded-3 mt-2 bg-white m-auto p-3">
                                                 <div className="d-flex">
-                                                    <img src="./public/15-mins-filled.png" alt="" style={{ width: 50, height: 45, marginLeft: 10 }} />
+                                                    <img src={delivery} alt="" style={{ width: 50, height: 45, marginLeft: 10 }} />
                                                     <div className='ms-3'>
                                                         <h3 className='fw-bold fs-6'>Delivery in 8 minutes</h3>
-                                                        <p>Shipment of 1 item</p>
+                                                        <p>Shipment of items</p>
                                                     </div>
                                                 </div>
-                                                <div className="mt-3 d-flex">
-                                                    <img src="./public/jacker.avif" alt="" style={{ width: 75, height: 75, borderRadius: 8, marginTop: 10 }} />
-                                                    <div className="ms-3">
-                                                        <p>Jacker Vegetable <br />Potato Chips</p>
-                                                        <p>160 g</p>
-                                                        <p className='fw-bold'>₹130</p>
-                                                    </div>
-                                                    <div className="d-flex ms-4 align-items-center">
-                                                        <button className="btn btn-outline-secondary btn-sm me-2">-</button>
-                                                        <p className="mb-0">1</p>
-                                                        <button className="btn btn-outline-secondary btn-sm ms-2">+</button>
-                                                    </div>
-                                                </div>
+                                                {
+                                                    cartItem.length > 0 ? (
+                                                        cartItem.map((v, i) => (
+                                                            <div className="mt-3 d-flex align-items-center border-bottom pb-3" key={i}>
+                                                                <img
+                                                                    src={v.image}
+                                                                    alt={v.name}
+                                                                    style={{
+                                                                        width: 65,
+                                                                        height: 65,
+                                                                        borderRadius: 12,
+                                                                        objectFit: "cover",
+                                                                        boxShadow: "0 2px 8px rgba(0,0,0,0.08)"
+                                                                    }}
+                                                                />
+                                                                <div className="ms-3 flex-grow-1">
+                                                                    <p className="mb-1 fw-semibold text-dark">{v.name}</p>
+                                                                    <p className="mb-0 text-muted">
+                                                                        <span className="fw-bold text-success">₹{v.price}</span> x {v.quantity} = <span className="fw-bold text-primary">₹{v.quantity * v.price}</span>
+                                                                    </p>
+                                                                </div>
+                                                                <div className="d-flex align-items-center gap-2">
+                                                                    <button
+                                                                        className="btn btn-outline-danger btn-sm"
+                                                                        onClick={() => handleQuantityChange(v.id, "minus")}
+                                                                        disabled={v.quantity <= 1}
+                                                                        title="Decrease quantity"
+                                                                        style={{ width: 32, height: 32, fontWeight: "bold" }}
+                                                                    >-</button>
+                                                                    <span className="fw-bold fs-5 text-secondary">{v.quantity}</span>
+                                                                    <button
+                                                                        className="btn btn-outline-success btn-sm"
+                                                                        onClick={() => handleQuantityChange(v.id, "add")}
+                                                                        title="Increase quantity"
+                                                                        style={{ width: 32, height: 32, fontWeight: "bold" }}
+                                                                    >+</button>
+                                                                    {/* Remove item button */}
+                                                                    <button
+                                                                        className="btn btn-outline-dark btn-sm"
+                                                                        title="Remove item"
+                                                                        style={{ width: 32, height: 32, fontWeight: "bold" }}
+                                                                        onClick={() => {
+                                                                            const updatedCart = cartItem.filter(item => item.id !== v.id);
+                                                                            setCartItem(updatedCart);
+                                                                            localStorage.setItem('cartItem', JSON.stringify(updatedCart));
+                                                                        }}
+                                                                    >
+                                                                        &times;
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        ))
+                                                    ) : (
+                                                        <div className="text-center text-muted py-4">Your cart is empty.</div>
+                                                    )
+                                                }
+
                                             </div>
                                             <div className="w-100 rounded-3 mt-2 bg-white m-auto p-3">
                                                 <h2 className='fw-bold fs-6'>Bill details</h2>
@@ -129,7 +213,7 @@ export default function Header() {
                                                         <BiSolidNotepad className='me-2' />
                                                         <p className="mb-0">Items total</p>
                                                     </div>
-                                                    <p className="mb-0">₹130</p>
+                                                    <p className="mb-0">₹{totalAmount}</p>
                                                 </div>
                                                 <div className='d-flex justify-content-between p-2'>
                                                     <div className='d-flex align-items-center'>
@@ -149,7 +233,7 @@ export default function Header() {
                                                 </div>
                                                 <div className='d-flex justify-content-between p-2'>
                                                     <h2 className='fw-bold fs-6 mb-0'>Grand total</h2>
-                                                    <p className="mb-0">₹132</p>
+                                                    <p className="mb-0">₹{totalAmount}</p>
                                                 </div>
                                             </div>
                                             <div className="w-100 rounded-3 mt-2 bg-white m-auto p-3">
@@ -177,6 +261,14 @@ export default function Header() {
                                                     <p className='text-muted small'>Orders cannot be cancelled once packed for delivery. In case of unexpected delays, a refund will be provided, if applicable.</p>
                                                 </div>
                                             </div>
+                                            <div className="w-100 rounded-3 mt-2 bg-white m-auto p-3 text-center">
+                                                <Link to={'/order-placed'}>
+                                                    <Button variant="primary" className="w-100 py-3 fw-bold fs-5">
+                                                        Place Order
+                                                    </Button>
+                                                </Link>
+
+                                            </div>
                                         </div>
                                     </motion.div>
                                 )}
@@ -184,7 +276,7 @@ export default function Header() {
                         </Navbar.Collapse>
                     </Container>
                 </Navbar>
-            </div>
+            </div >
         </>
     )
 }

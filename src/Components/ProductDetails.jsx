@@ -39,6 +39,8 @@ export default function ProductDetails() {
         <div className="container py-5">
             <div className="row align-items-center">
                 <div className="col-md-5 mb-4 mb-md-0 ">
+
+                    
                     <img
                         src={currentImage}
                         className="img-fluid rounded shadow mb-3"

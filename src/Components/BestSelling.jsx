@@ -1,9 +1,8 @@
 import React, { useState } from 'react'
 import Products from './Products';
 
-export default function BestSelling({productData,data}) {
+export default function BestSelling({ productData, data }) {
 
-  
 
     return (
         <>
@@ -16,9 +15,9 @@ export default function BestSelling({productData,data}) {
                     </div>
                     <div className="row mt-3 row-gap-3">
                         {
-                            productData.map((v,i) => {
+                            productData.map((v, i) => {
                                 return (
-                                    <Products type="2" key={i} data={v}/>
+                                    <Products type="2" key={i} data={v}  />
                                 )
                             })
                         }

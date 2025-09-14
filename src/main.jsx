@@ -7,10 +7,11 @@ import './assets/Css/style.css'
 import ProductListing from './Components/ProductListing';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import HomePage from './Components/HomePage';
-import RootLayout from './Components/RootLayout';
 import ContactUs from './Components/ContactUs';
 import AboutUs from './Components/AboutUs';
 import ProductDetails from './Components/ProductDetails';
+import RootLayout from './Common/RootLayout';
+import OrderPlacement from './Components/OrderPlacement';
 
 createRoot(document.getElementById('root')).render(
 
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')).render(
           <Route path='about-us' element={<AboutUs />} />
           <Route path='contact-us' element={<ContactUs />} />
           <Route path='product-list/details/:id?' element={<ProductDetails/>} />
+            <Route path='order-placed' element={<OrderPlacement />} />
         </Route>
 
       </Routes>

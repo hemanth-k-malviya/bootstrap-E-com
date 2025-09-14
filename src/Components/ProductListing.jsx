@@ -251,7 +251,7 @@ export default function ProductListing() {
                                     isLoading
                                         ?
                                         Array.from({ length: 12 }).map((_, i) => (
-                                            <ProductPlaceHolder type={2} key={i} />
+                                            <ProductPlaceHolder type={2} key={i}  />
                                         ))
                                         :
                                         products.length > 1
